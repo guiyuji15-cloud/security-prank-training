@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SECURITY UPDATING</title>
+    <style>
+        body { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; overflow: hidden; height: 100vh; }
+        #setup { display: flex; align-items: center; justify-content: center; height: 100vh; }
+        #btn { padding: 20px 40px; font-size: 1.2rem; background: #007aff; color: white; border: none; border-radius: 12px; font-weight: bold; }
+        
+        /* 着信画面のスタイル */
+        #call-screen { 
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+            background: linear-gradient(to bottom, #2c3e50, #000); z-index: 10000; 
+            text-align: center; padding-top: 80px;
+        }
+        .caller-id { font-size: 2rem; margin-bottom: 10px; }
+        .location { font-size: 1.1rem; color: #bdc3c7; }
+        
+        .call-ui { position: absolute; bottom: 80px; width: 100%; display: flex; justify-content: space-around; }
+        .icon-circle { width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
+        .decline { background: #ff3b30; }
+        .accept { background: #4cd964; }
+        
+        /* 警告画面 */
+        #warning { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: red; z-index: 20000; color: white; text-align: center; padding-top: 40%; font-weight: bold; }
+        .blink { animation: blinker 0.1s infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="setup">
+        <button id="btn" onclick="startPrank()">システムの状態を確認</button>
+    </div>
+
+    <div id="call-screen">
+        <div class="caller-id">非通知設定</div>
+        <div class="location">日本</div>
+        
+        <div class="call-ui">
+            <div><div class="icon-circle decline">✕</div><p>拒否</p></div>
+            <div><div class="icon-circle accept">📞</div><p>応答</p></div>
+        </div>
+    </div>
+
+    <div id="warning" class="blink">
+        <h1 style="font-size: 3rem;">WARNING</h1>
+        <p style="font-size: 1.2rem;">マニアッカーフリーが<br>全システムをハックしました</p>
+    </div>
+
+    <script>
+        function startPrank() {
+            // 1. まずは「非通知」着信
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('call-screen').style.display = 'block';
+            
+            // 着信音（プルルル…という不穏な音）
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const ringtone = setInterval(() => {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            }, 1000);
+
+            // 2. 5秒後に強制的に「マニアッカーフリー」発動
+            setTimeout(() => {
+                clearInterval(ringtone);
+                document.getElementById('call-screen').style.display = 'none';
+                document.getElementById('warning').style.display = 'block';
+                
+                // 絶叫ノイズ
+                setInterval(() => {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(Math.random() * 1000 + 200, audioCtx.currentTime);
+                    osc.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                }, 100);
+                
+                if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
